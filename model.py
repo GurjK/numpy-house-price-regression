@@ -190,7 +190,6 @@ def prepare_cleaned_features(X, iqr_k=1.5):
 # Step 20 - assemble_feature_matrix
 def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None):
     # TODO: build an extended feature matrix by appending a derived ratio...
-    import numpy as np
     ratio = make_ratio_feature(ratio_num_idx,ratio_den_idx)
     X_clean = append_column(X_num,ratio)
     X_clean = one_hot_encode(cat_labels)
@@ -219,8 +218,32 @@ def make_train_val_test(X, y, train_ratio, val_ratio, seed):
         'y_test': y_test
     }
 
-# Step 22 - standardize_and_add_bias (not yet solved)
-# TODO: implement
+# Step 22 - standardize_and_add_bias
+def standardize_and_add_bias(splits):
+    # Fit standardizer using training features only
+    X_mean, X_std = fit_standardizer(splits['X_train'])
+
+    # Standardize each feature matrix using training statistics
+    X_train = apply_standardizer(splits['X_train'], X_mean, X_std)
+    X_val = apply_standardizer(splits['X_val'], X_mean, X_std)
+    X_test = apply_standardizer(splits['X_test'], X_mean, X_std)
+
+    # Add bias columns
+    X_train = add_bias_column(X_train)
+    X_val = add_bias_column(X_val)
+    X_test = add_bias_column(X_test)
+
+    # Reconstruct dictionary, preserving original y values
+    std_splits = {
+        'X_train': X_train,
+        'y_train': splits['y_train'],
+        'X_val': X_val,
+        'y_val': splits['y_val'],
+        'X_test': X_test,
+        'y_test': splits['y_test']
+    }
+
+    return std_splits, X_mean, X_std
 
 # Step 23 - evaluate_predictions (not yet solved)
 # TODO: implement
