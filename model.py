@@ -153,8 +153,21 @@ def r_squared(y_true, y_pred):
     SS_tot = np.sum((y_true - mean)**2)
     return 1 - (SS_res / SS_tot) if SS_tot != 0 else 0
 
-# Step 18 - residual_summary (not yet solved)
-# TODO: implement
+# Step 18 - residual_summary
+def residual_summary(y_true, y_pred):
+    # TODO: Return a compact dict summarizing prediction residuals...
+    resid = (y_true - y_pred)
+    mean = np.mean(resid)
+    std = np.std(resid)
+    median_abs = np.median(np.abs(resid))
+
+    resid_dict = {
+        'mean': mean,
+        'std': std,
+        'median_abs': median_abs
+    }
+
+    return resid_dict
 
 # Step 19 - prepare_cleaned_features (not yet solved)
 # TODO: implement
