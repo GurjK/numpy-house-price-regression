@@ -22,8 +22,16 @@ def impute_nan_with_mean(X):
     Xclean_custom = np.nan_to_num(X, nan=X_mean)
     return Xclean_custom
 
-# Step 2 - compute_iqr_bounds (not yet solved)
-# TODO: implement
+# Step 2 - compute_iqr_bounds
+def compute_iqr_bounds(X, k=1.5):
+    # TODO: Compute per-column lower/upper clip bounds using the IQR rule.
+    
+    q1 = np.quantile(X, .25, axis = 0)
+    q3 = np.quantile(X, .75, axis = 0)
+    iqr = q3-q1
+    lower = q1 - k * iqr
+    upper  = q3 +k * iqr
+    return (lower, upper)
 
 # Step 3 - clip_columns (not yet solved)
 # TODO: implement
