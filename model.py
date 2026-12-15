@@ -60,8 +60,13 @@ def one_hot_encode(labels):
     one_hot = enc.fit_transform(labels.reshape(-1, 1))
     return one_hot
 
-# Step 7 - fit_standardizer (not yet solved)
-# TODO: implement
+# Step 7 - fit_standardizer
+def fit_standardizer(X):
+    # TODO: Compute per-column mean and std used to standardize features...
+    X_mean = X.mean(axis =0)
+    X_std = X.std(axis = 0)
+    X_std = np.where(X_std ==0, 1, X_std)
+    return (X_mean, X_std)
 
 # Step 8 - apply_standardizer (not yet solved)
 # TODO: implement
