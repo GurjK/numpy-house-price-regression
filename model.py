@@ -120,8 +120,11 @@ def ols_fit(X, y):
     # alternative theta  = np.linalg.lstsq(X, y, rcond=None)[0]
     return theta
 
-# Step 14 - ols_predict (not yet solved)
-# TODO: implement
+# Step 14 - ols_predict
+def ols_predict(X, theta):
+    # TODO: Predict continuous targets with a fitted linear model.
+    
+    return X @ theta
 
 # Step 15 - mean_absolute_error (not yet solved)
 # TODO: implement
