@@ -68,8 +68,13 @@ def fit_standardizer(X):
     X_std = np.where(X_std ==0, 1, X_std)
     return (X_mean, X_std)
 
-# Step 8 - apply_standardizer (not yet solved)
-# TODO: implement
+# Step 8 - apply_standardizer
+def apply_standardizer(X, mean, std):
+    # TODO: Return the scaled matrix (X - mean) / std via broadcasting.
+    
+
+    standardized = (X - mean) / std
+    return standardized
 
 # Step 9 - add_bias_column (not yet solved)
 # TODO: implement
