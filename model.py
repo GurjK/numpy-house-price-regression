@@ -85,7 +85,7 @@ def add_bias_column(X):
 # Step 10 - make_shuffled_indices
 def make_shuffled_indices(n_samples, seed):
     # TODO: Create a reproducibly shuffled permutation of row indices.
-    rng = np.random.default_rng(seed)
+    rng = np.random.RandomState(seed)
     indices = rng.permutation(n_samples)
     return indices
 
@@ -187,11 +187,37 @@ def prepare_cleaned_features(X, iqr_k=1.5):
 
     return X_clean
 
-# Step 20 - assemble_feature_matrix (not yet solved)
-# TODO: implement
+# Step 20 - assemble_feature_matrix
+def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None):
+    # TODO: build an extended feature matrix by appending a derived ratio...
+    import numpy as np
+    ratio = make_ratio_feature(ratio_num_idx,ratio_den_idx)
+    X_clean = append_column(X_num,ratio)
+    X_clean = one_hot_encode(cat_labels)
 
-# Step 21 - make_train_val_test (not yet solved)
-# TODO: implement
+    return X_clean
+
+# Step 21 - make_train_val_test
+def make_train_val_test(X, y, train_ratio, val_ratio, seed):
+    # TODO: Shuffle and materialize train/validation/test matrices from X and y...
+    indices = make_shuffled_indices(len(X), seed)
+
+    train, val, test = partition_indices(
+        indices, train_ratio, val_ratio
+    )
+
+    X_train, y_train = subset_xy(X, y, train)
+    X_val, y_val = subset_xy(X, y, val)
+    X_test, y_test = subset_xy(X, y, test)
+
+    return {
+        'X_train': X_train,
+        'y_train': y_train,
+        'X_val': X_val,
+        'y_val': y_val,
+        'X_test': X_test,
+        'y_test': y_test
+    }
 
 # Step 22 - standardize_and_add_bias (not yet solved)
 # TODO: implement
