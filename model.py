@@ -116,7 +116,8 @@ def ols_fit(X, y):
     # solution theta = (X^T X )^-1 Xy 
     # for numerical stability (X^T X) theta = Xy
 
-    theta = np.linalg.solve(X.T @ X, X.T @ y)   # better than inverse
+    theta = np.linalg.lstsq(X, y, rcond=None)[0]
+
     # alternative theta  = np.linalg.lstsq(X, y, rcond=None)[0]
     return theta
 
@@ -190,9 +191,14 @@ def prepare_cleaned_features(X, iqr_k=1.5):
 # Step 20 - assemble_feature_matrix
 def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None):
     # TODO: build an extended feature matrix by appending a derived ratio...
-    ratio = make_ratio_feature(ratio_num_idx,ratio_den_idx)
-    X_clean = append_column(X_num,ratio)
-    X_clean = one_hot_encode(cat_labels)
+    ratio = make_ratio_feature(
+    X_num[:, ratio_num_idx],
+    X_num[:, ratio_den_idx])
+    X_clean = append_column(X_num, ratio)
+
+    if cat_labels is not None:
+        one_hot = one_hot_encode(cat_labels)
+        X_clean = np.column_stack((X_clean, one_hot))
 
     return X_clean
 
