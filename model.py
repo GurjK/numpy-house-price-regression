@@ -149,7 +149,7 @@ def root_mean_squared_error(y_true, y_pred):
 def r_squared(y_true, y_pred):
     # TODO: Compute R^2 = 1 - SS_res/SS_tot (return 0.0 if SS_tot is 0)...
     SS_res = np.sum((y_true -y_pred)**2)
-    mean = np.mean(y_pred)
+    mean = np.mean(y_true)
     SS_tot = np.sum((y_true - mean)**2)
     return 1 - (SS_res / SS_tot) if SS_tot != 0 else 0
 
@@ -259,6 +259,45 @@ def evaluate_predictions(y_true, y_pred):
 
     return metrics_dict
 
-# Step 24 - house_price_pipeline (not yet solved)
-# TODO: implement
+# Step 24 - house_price_pipeline
+def house_price_pipeline(X, y, ratio_num_idx, ratio_den_idx, cat_labels=None, train_ratio=0.7, val_ratio=0.15, seed=42, iqr_k=1.5):
+    # TODO: Run full clean->featurize->split->standardize->OLS->evaluate pipeline...
+    # 1. Clean numeric features
+    X_clean = prepare_cleaned_features(X, iqr_k=iqr_k)
+
+    # 2. Assemble feature matrix
+    X_feat = assemble_feature_matrix(
+        X_clean, ratio_num_idx, ratio_den_idx, cat_labels=cat_labels
+    )
+
+    # 3. Reproducible split
+    splits = make_train_val_test(X_feat, y, train_ratio, val_ratio, seed)
+
+    # 4. Train-only standardization + bias  -> returns (dict, mean, std)
+    std_splits, X_mean, X_std = standardize_and_add_bias(splits)
+
+    X_train = std_splits["X_train"]
+    y_train = std_splits["y_train"]
+    X_val   = std_splits["X_val"]
+    y_val   = std_splits["y_val"]
+    X_test  = std_splits["X_test"]
+    y_test  = std_splits["y_test"]
+
+    # 5. OLS fit on training split
+    theta = ols_fit(X_train, y_train)
+
+    # 6. Predictions + evaluation
+    y_val_pred  = ols_predict(X_val,  theta)
+    y_test_pred = ols_predict(X_test, theta)
+
+    val_metrics  = evaluate_predictions(y_val,  y_val_pred)
+    test_metrics = evaluate_predictions(y_test, y_test_pred)
+
+    return {
+        "theta": theta,
+        "y_test": y_test,
+        "y_test_pred": y_test_pred,
+        "test_metrics": test_metrics,
+        "val_metrics": val_metrics,
+    }
 
